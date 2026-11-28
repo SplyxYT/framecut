@@ -178,9 +178,22 @@ impl Renderer {
         let w = (desktop.right - desktop.left) as u32;
         let h = (desktop.bottom - desktop.top) as u32;
         let (gpu, chain) = Gpu::open(window, w, h)?;
+        let raw = capture::grab(&gpu, desktop)?;
+        Self::from_snapshot(window, scale, gpu, chain, raw)
+    }
+
+    fn from_snapshot(
+        window: &Window,
+        scale: f32,
+        gpu: Gpu,
+        chain: IDXGISwapChain,
+        raw: ID3D11ShaderResourceView,
+    ) -> Result<Self> {
         let back = unsafe { chain.GetBuffer::<ID3D11Texture2D>(0)? };
         let rt = gpu.target(&back)?;
-        let raw = capture::grab(&gpu, desktop)?;
+        let mut desc = D3D11_TEXTURE2D_DESC::default();
+        unsafe { back.GetDesc(&mut desc) };
+        let (w, h) = (desc.Width, desc.Height);
         let (snapshot, blur) = blur::prepare(&gpu, &raw, w, h)?;
         let font = window.font_bytes()?;
         let canvas = ffi::new_canvas(
@@ -242,3 +255,6 @@ impl Renderer {
         self.gpu.read(&self.back, crop)
     }
 }
+
+#[cfg(test)]
+mod tests;
