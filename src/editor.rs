@@ -92,8 +92,9 @@ pub(crate) enum Tool {
     Rectangle,
     Ellipse,
     Highlight,
+    Blur,
 }
-pub(crate) const TOOLS: [Tool; 7] = [
+pub(crate) const TOOLS: [Tool; 8] = [
     Tool::Pointer,
     Tool::Pen,
     Tool::Line,
@@ -101,6 +102,7 @@ pub(crate) const TOOLS: [Tool; 7] = [
     Tool::Rectangle,
     Tool::Ellipse,
     Tool::Highlight,
+    Tool::Blur,
 ];
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -182,6 +184,7 @@ fn paint(mark: &Mark, out: &mut Vec<Item>) {
         }
         Tool::Rectangle => draw(Shape::Outline, r.a, r.b),
         Tool::Ellipse => draw(Shape::Ellipse, r.a, r.b),
+        Tool::Blur => out.push(item(Shape::BlurredImage, r.a, r.b, [255; 4])),
         Tool::Highlight => {
             let mut color = mark.color;
             color[3] = 85;
@@ -253,11 +256,17 @@ impl Editor {
         )];
         if let Some(r) = self.selection() {
             items.push(item(Shape::Clip, r.a, r.b, [0; 4]));
-            for mark in &self.marks {
-                paint(mark, &mut items)
-            }
-            if let Drag::Draw(mark) = &self.drag {
-                paint(mark, &mut items)
+            let preview = match &self.drag {
+                Drag::Draw(mark) => Some(mark),
+                _ => None,
+            };
+            let marks = self.marks.iter().chain(preview);
+            for mark in marks
+                .clone()
+                .filter(|m| m.tool == Tool::Blur)
+                .chain(marks.filter(|m| m.tool != Tool::Blur))
+            {
+                paint(mark, &mut items);
             }
             items.push(item(Shape::Unclip, r.a, r.b, [0; 4]));
         }
@@ -432,6 +441,14 @@ impl Editor {
     }
     fn finish(&mut self) {
         if let Drag::Draw(m) = std::mem::replace(&mut self.drag, Drag::Idle) {
+            if m.tool == Tool::Blur
+                && m.points
+                    .first()
+                    .zip(m.points.last())
+                    .is_none_or(|(a, b)| a.x == b.x || a.y == b.y)
+            {
+                return;
+            }
             self.marks.push(m);
             self.redo.clear()
         }

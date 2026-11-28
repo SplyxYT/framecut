@@ -157,7 +157,7 @@ fn label(scene: &mut Vec<Item>, at: Point, text: &str, color: Rgba) {
 fn panel(scene: &mut Vec<Item>, r: Rect, s: f32, blur: bool) {
     let round = PANEL_RADIUS_DIP * s;
     if blur {
-        rect(scene, Shape::Glass, r, [255; 4], round)
+        rect(scene, Shape::BlurredImage, r, [255; 4], round)
     }
     rect(
         scene,
@@ -182,6 +182,7 @@ fn hint(h: Hit) -> &'static str {
             Tool::Rectangle => "Прямоугольник · 5",
             Tool::Ellipse => "Эллипс · 6",
             Tool::Highlight => "Маркер · 7",
+            Tool::Blur => "Размыть область · 8",
         },
         Hit::New => "Выделить заново",
         Hit::Undo => "Отменить · Ctrl+Z",
@@ -263,6 +264,16 @@ fn icon(scene: &mut Vec<Item>, h: Hit, r: Rect, s: f32, col: Rgba) {
         let mut it = item(Shape::Ellipse, pos(-7., -5.), pos(7., 5.), col);
         it.thickness = 1.6 * s;
         scene.push(it)
+    }
+    if h == Hit::Tool(Tool::Blur) {
+        for (x, radius) in [(-5., 2.1), (0., 1.5), (5., 0.9)] {
+            for y in [-5., 0., 5.] {
+                let center = pos(x, y);
+                let mut dot = item(Shape::Disc, center, center, col);
+                dot.radius = radius * s;
+                scene.push(dot);
+            }
+        }
     }
     if h == Hit::Palette {
         let mut it = item(Shape::Disc, mid, mid, INK);

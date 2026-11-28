@@ -8,7 +8,7 @@ pub(super) mod ffi {
     #[derive(Clone, Copy)]
     enum Shape {
         Snapshot,
-        Glass,
+        BlurredImage,
         Fill,
         Outline,
         Line,

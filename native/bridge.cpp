@@ -42,7 +42,10 @@ void Canvas::paint(rust::Slice<const Item> scene,uintptr_t snapshot,uintptr_t bl
         const auto a=snap(it.a),b=snap(it.b),c=snap(it.c);const auto col=it.color;
         switch(it.kind){
         case Shape::Snapshot: d->AddImage(snapshot,{0,0},{width,height});break;
-        case Shape::Glass: d->AddImageRounded(blur,a,b,{a.x/width,a.y/height},{b.x/width,b.y/height},IM_COL32_WHITE,it.radius);break;
+        case Shape::BlurredImage:
+            d->AddImageRounded(blur, a, b, {a.x / width, a.y / height},
+                               {b.x / width, b.y / height}, IM_COL32_WHITE, it.radius);
+            break;
         case Shape::Fill: d->AddRectFilled(a,b,col,it.radius);break;
         case Shape::Outline: d->AddRect(a,b,col,it.radius,0,it.thickness);break;
         case Shape::Line:d->AddLine(a,b,col,it.thickness);break;
