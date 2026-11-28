@@ -24,11 +24,14 @@ The executable is written to `target\x86_64-pc-windows-msvc\release\framecut.exe
 
 With the pointer selected, drag inside the selection to move it or drag a handle to resize it. Right-click the tray icon and select **Выход** to quit.
 
+To blur part of the screenshot, press **8** and drag a rectangle inside the capture. Drag again to blur another area. Each rectangle can be undone separately. Arrows, highlights and other annotations stay visible over the blurred image.
+
 | Key | Action |
 | --- | --- |
 | 1 | Pointer |
 | 2, 3, 4 | Pen, line, arrow |
 | 5, 6, 7 | Rectangle, ellipse, highlighter |
+| 8 | Blur a region |
 | Ctrl+Z / Ctrl+Y | Undo / redo an annotation |
 | Enter or Ctrl+C | Copy |
 | Ctrl+S | Save PNG |
