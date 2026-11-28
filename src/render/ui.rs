@@ -61,7 +61,8 @@ fn layout(e: &Editor) -> Layout {
     } else {
         r.b.x - g - t
     };
-    let side = place(m, sx, r.b.y - 8. * c - 2. * p, t, 8. * c + 2. * p);
+    let side_height = (TOOLS.len() + 1) as f32 * c + 2. * p;
+    let side = place(m, sx, r.b.y - side_height, t, side_height);
     let by = if r.b.y + g + t <= m.b.y {
         r.b.y + g
     } else if r.a.y - g - t >= m.a.y {
@@ -69,7 +70,8 @@ fn layout(e: &Editor) -> Layout {
     } else {
         r.b.y - g - t
     };
-    let mut bar = place(m, r.b.x - 6. * c - 2. * p, by, 6. * c + 2. * p, t);
+    let bar_width = ACTIONS.len() as f32 * c + 2. * p;
+    let mut bar = place(m, r.b.x - bar_width, by, bar_width, t);
     if bar.b.x > side.a.x && bar.a.x < side.b.x && bar.a.y < side.b.y && bar.b.y > side.a.y {
         if side.a.y >= m.a.y + t + g {
             bar = place(m, bar.a.x, side.a.y - t - g, bar.width(), t)
